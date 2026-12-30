@@ -701,7 +701,7 @@ function HourlyTimeline({ w, unit, onHour, className = "" }: { w: Weather; unit:
           <span className="flex h-[46px] min-w-0 flex-1 flex-col items-start justify-center">
             <span className="block max-w-full truncate text-[15px] font-bold leading-6">{cond.label}</span>
             {h.precipProb != null && h.precipProb > 0 && (
-              <span className="mt-0.5 inline-flex h-5 shrink-0 items-center gap-1 rounded-full bg-[#E3F2FD] px-2 text-xs font-bold text-[#1565C0]">{I.droplet(12)} {fa(Math.round(h.precipProb))}٪</span>
+              <span className="mt-0.5 inline-flex h-5 shrink-0 items-center justify-center gap-0.5 rounded-full bg-[#E3F2FD] ps-2 pe-2.5 text-xs font-bold leading-none text-[#1565C0]"><span className="translate-y-[0.5px]">{I.droplet(12)}</span><span className="translate-y-[1.5px]">{fa(Math.round(h.precipProb))}٪</span></span>
             )}
           </span>
           <span className="text-lg font-black tabular-nums">{fa(conv(h.temp))}°</span>
