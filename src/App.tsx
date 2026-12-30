@@ -1321,9 +1321,9 @@ export function App() {
                       <p className="text-xs text-[var(--dim)]">
                         {w.stale ? "دادهٔ قبلی رو نشون می‌دم · " : ""}آخرین به‌روزرسانی {new Intl.DateTimeFormat("fa-IR", { hour: "2-digit", minute: "2-digit", timeZone: w.city.timezone }).format(new Date(w.asOf))}
                       </p>
-                      <button type="button" onClick={() => refresh.mutate()} disabled={refresh.isPending} aria-label="به‌روزرسانی هوا" style={{ width: refresh.isPending ? 32 : 96, transition: "width 350ms cubic-bezier(0.34,1.3,0.64,1)" }} className="flex h-8 shrink-0 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full bg-[var(--surface-2)] text-xs font-extrabold text-[var(--accent)]">
+                      <button type="button" onClick={() => refresh.mutate()} disabled={refresh.isPending} aria-label="به‌روزرسانی هوا" style={{ width: refresh.isPending ? 32 : 96, transition: "width 350ms cubic-bezier(0.34,1.3,0.64,1)" }} className="flex h-8 shrink-0 items-center justify-center overflow-hidden whitespace-nowrap rounded-full bg-[var(--surface-2)] text-xs font-extrabold text-[var(--accent)]">
                         <span style={{ display: "inline-flex", animation: refresh.isPending ? "spin 0.9s linear infinite" : undefined }}>{I.refresh(14)}</span>
-                        <span style={{ maxWidth: refresh.isPending ? 0 : 64, opacity: refresh.isPending ? 0 : 1, overflow: "hidden", transition: "max-width 350ms cubic-bezier(0.34,1.3,0.64,1), opacity 200ms ease" }}>به‌روزرسانی</span>
+                        <span style={{ maxWidth: refresh.isPending ? 0 : 64, marginInlineStart: refresh.isPending ? 0 : 6, opacity: refresh.isPending ? 0 : 1, overflow: "hidden", transition: "max-width 350ms cubic-bezier(0.34,1.3,0.64,1), margin 350ms cubic-bezier(0.34,1.3,0.64,1), opacity 200ms ease" }}>به‌روزرسانی</span>
                       </button>
                     </div>
                   </div>
