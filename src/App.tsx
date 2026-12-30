@@ -701,7 +701,7 @@ function HourlyTimeline({ w, unit, onHour, className = "" }: { w: Weather; unit:
           <span className="flex h-[46px] min-w-0 flex-1 items-center gap-2">
             <span className="block max-w-full truncate text-[15px] font-bold leading-6">{cond.label}</span>
             {h.precipProb != null && h.precipProb > 0 && (
-              <span className="inline-flex h-[17px] shrink-0 items-center justify-center gap-[1.5px] rounded-full bg-[#E3F2FD] ps-[7px] pe-[9px] text-[10.5px] font-bold leading-none text-[#1565C0]"><span className="translate-y-[0.5px]">{I.droplet(10)}</span><span className="translate-y-[1px]">{fa(Math.round(h.precipProb))}٪</span></span>
+              <span className="inline-flex h-[15px] shrink-0 items-center justify-center gap-[1px] rounded-full bg-[#E3F2FD] ps-[6px] pe-[7px] text-[9.5px] font-bold leading-none text-[#1565C0]"><span className="translate-y-[0.5px]">{I.droplet(9)}</span><span className="translate-y-[1px]">{fa(Math.round(h.precipProb))}٪</span></span>
             )}
           </span>
           <span className="text-lg font-black tabular-nums">{fa(conv(h.temp))}°</span>
@@ -1142,6 +1142,24 @@ export function App() {
 
   const [tab, setTab] = useState<Tab>("home");
   const [sheet, setSheet] = useState<SheetKind>(null);
+  const navRef = useRef<HTMLElement>(null);
+  // Keep the bottom tab bar in place when the keyboard opens for search:
+  // compensate the visual-viewport shrink directly on the nav element so
+  // the keyboard overlays it instead of pushing it up.
+  useEffect(() => {
+    const nav = navRef.current;
+    const vv = window.visualViewport;
+    if (!nav || !vv) return;
+    if (sheet !== "city" && sheet !== "city-add") { nav.style.transform = ""; return; }
+    const apply = () => {
+      const shrink = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      nav.style.transform = shrink > 0 ? `translateY(${shrink}px)` : "";
+    };
+    apply();
+    vv.addEventListener("resize", apply);
+    vv.addEventListener("scroll", apply);
+    return () => { vv.removeEventListener("resize", apply); vv.removeEventListener("scroll", apply); nav.style.transform = ""; };
+  }, [sheet]);
   const [hourSel, setHourSel] = useState<Weather["hourly"][number] | null>(null);
   const [notice, setNotice] = useState("");
   const [systemDark, setSystemDark] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
@@ -1263,8 +1281,10 @@ export function App() {
 
             {weather.isPending ? (
               <>
-                <div className="card order-2 p-5"><div className="skeleton h-6 w-32 rounded-full" /><div className="skeleton mt-4 h-20 w-40 rounded-3xl" /><div className="skeleton mt-4 h-4 w-56 rounded-full" /><div className="skeleton mt-6 h-24 w-full rounded-3xl" /></div>
-                <div className="card order-3 p-5"><div className="skeleton h-5 w-36 rounded-full" /><div className="skeleton mt-4 h-40 w-full rounded-3xl" /></div>
+                <div className="card order-2 p-5" aria-busy="true"><div className="skeleton h-6 w-32 rounded-full" /><div className="skeleton mt-4 h-20 w-40 rounded-3xl" /><div className="skeleton mt-4 h-4 w-56 rounded-full" /><div className="skeleton mt-6 h-24 w-full rounded-3xl" /></div>
+                <div className="card order-3 p-5" aria-busy="true"><div className="skeleton h-5 w-36 rounded-full" /><div className="skeleton mt-4 h-40 w-full rounded-3xl" /></div>
+                <div className="card order-4 p-5" aria-busy="true"><div className="skeleton h-5 w-28 rounded-full" /><div className="skeleton mt-4 h-24 w-full rounded-3xl" /></div>
+                <div className="card order-5 p-5" aria-busy="true"><div className="skeleton h-5 w-32 rounded-full" /><div className="skeleton mt-4 h-56 w-full rounded-3xl" /></div>
               </>
             ) : weather.isError || !w || !cond ? (
               <section className="card order-2 p-6 text-center lg:col-span-2 lg:mx-auto lg:w-full lg:max-w-[640px]" aria-label="خطا">
@@ -1279,7 +1299,7 @@ export function App() {
               <>
                 <div className="home-side">
                 <section className="card relative order-2 overflow-hidden p-5 lg:order-none" aria-label={`هوای امروز ${w.city.name}`}>
-                  <Particles kind={particleKind} paused={sheet !== null} />
+                  <Particles kind={particleKind} paused={sheet !== null && sheet !== "city" && sheet !== "city-add"} />
                   <div className="relative">
                     <div className="flex items-start justify-between gap-2">
                       <button type="button" onClick={(e) => { setSheet("city"); e.currentTarget.blur(); }} aria-label={`شهر ${w.city.name}، برای عوض کردن شهر بزن`} className="rounded-2xl bg-transparent text-start">
@@ -1423,7 +1443,7 @@ export function App() {
         <div role="status" className="sheet-backdrop fixed inset-x-0 bottom-[104px] z-40 lg:bottom-8 mx-auto w-fit max-w-[90vw] rounded-full bg-black/85 px-4 py-2 text-sm font-bold text-white shadow-lg">{notice}</div>
       )}
 
-      <nav aria-label="ناوبری اصلی" className="app-nav fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-safe-offset-4">
+      <nav ref={navRef} aria-label="ناوبری اصلی" className="app-nav fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-safe-offset-4">
         <div className="flex items-center gap-1 rounded-full bg-[#09090B] p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.35)]">
           {tabs.map((t) => {
             const active = tab === t.v;

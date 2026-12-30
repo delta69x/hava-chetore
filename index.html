@@ -5,7 +5,7 @@
     <!-- No interactive-widget=resizes-content: the city search is
          top-anchored, so the keyboard overlays its lower part and
          nothing moves. -->
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, interactive-widget=resizes-visual" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)" />
@@ -21,6 +21,6 @@
     <script src="./assets/app.js" type="module"></script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div aria-busy="true" style="max-width:520px;margin:0 auto;padding:20px 16px;font-family:system-ui,sans-serif"><style>.boot-sk{border-radius:30px;background:#fff;border:1px solid rgba(0,0,0,.06);padding:20px;margin-bottom:16px}.boot-bar{border-radius:999px;background:linear-gradient(105deg,#f0f0f2 40%,#e2e2e6 50%,#f0f0f2 60%);background-size:200% 100%;animation:boot-sweep 1.4s linear infinite}@keyframes boot-sweep{from{background-position:200% 0}to{background-position:-200% 0}}@media(prefers-color-scheme:dark){.boot-sk{background:#17171a;border-color:rgba(255,255,255,.08)}.boot-bar{background:linear-gradient(105deg,#222227 40%,#2e2e34 50%,#222227 60%);background-size:200% 100%}}</style><div class="boot-bar" style="height:30px;width:150px;margin-bottom:16px"></div><div class="boot-sk"><div class="boot-bar" style="height:24px;width:130px"></div><div class="boot-bar" style="height:80px;width:160px;margin-top:16px;border-radius:24px"></div><div class="boot-bar" style="height:96px;margin-top:24px;border-radius:24px"></div></div><div class="boot-sk"><div class="boot-bar" style="height:20px;width:140px"></div><div class="boot-bar" style="height:160px;margin-top:16px;border-radius:24px"></div></div><div class="boot-sk"><div class="boot-bar" style="height:20px;width:120px"></div><div class="boot-bar" style="height:96px;margin-top:16px;border-radius:24px"></div></div></div></div>
   </body>
 </html>
