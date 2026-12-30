@@ -1,0 +1,448 @@
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f2f2f5;
+  --text: #111113;
+  --dim: #6e6e73;
+  --border: #e6e6e8;
+  --accent: #0a84ff;
+  --on-accent: #ffffff;
+  /* Pale sky blue for the 7-day section's cloud icons (deeper in light
+     mode so it stays visible on white cards). */
+  --cloud: #4da3e8;
+  --red: #d92d20;
+  --green: #34c759;
+  /* Card/sheet corner radius, fixed at 30px (no user setting). */
+  --radius: 30px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+/* Dark palette: the app's own theme and the widget host's scheme. */
+[data-theme="dark"],
+html[data-hatch-color-scheme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0b0d;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --text: #f5f5f7;
+  --dim: #98989f;
+  --border: #2c2c2e;
+}
+
+[data-theme="dark"] {
+  --cloud: #8fd0ff;
+}
+
+*, *::before, *::after {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, [role="button"], a, input, select, textarea, label, summary {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button, [role="button"] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  font-family: "Vazirmatn Variable", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+* {
+  transition-property: background-color, border-color;
+  transition-duration: 200ms;
+}
+
+button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+  min-height: 2rem;
+}
+
+button {
+  cursor: pointer;
+  transition-property: background-color, border-color, transform;
+  transition-duration: 200ms, 200ms, 120ms;
+  transition-timing-function: ease, ease, ease-out;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+/* No browser-default square/rectangle on tap or mouse focus, anywhere.
+   Buttons carry no UA background/border in any state (default, hover,
+   active, focus); intentional backgrounds come from utility classes,
+   which live in a later cascade layer and still win over this base. */
+@layer base {
+  button, [role="button"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background-color: transparent;
+    background-image: none;
+    border: 0 solid transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:hover, button:active, button:focus,
+  [role="button"]:hover, [role="button"]:active, [role="button"]:focus {
+    background-color: transparent;
+    background-image: none;
+    box-shadow: none;
+  }
+}
+
+:focus {
+  outline: none;
+}
+
+/* The sheet backdrop is a full-screen close target; a focus ring on it
+   would be a screen-sized rectangle. The sheet's round close button
+   carries the visible keyboard focus instead. */
+.sheet-backdrop:focus-visible {
+  outline: none;
+}
+
+.sheet-backdrop:active {
+  transform: none;
+}
+
+/* Keyboard users still get a clear ring, following each control's own shape. */
+button:focus-visible, [role="button"]:focus-visible, a:focus-visible,
+select:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 75%, transparent);
+  outline-offset: 2px;
+}
+
+/* Carousel pills: nothing but the small pill itself is ever visible —
+   no background, ring, outline or shadow in any state. */
+.pill-btn,
+.pill-btn:hover,
+.pill-btn:active,
+.pill-btn:focus,
+.pill-btn:focus-visible {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  border-radius: 999px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pill-btn {
+  transition: transform 110ms ease-out;
+}
+
+/* Carousel pills: the platform's 32px minimum button width would spread
+   them ~18px apart, so opt out of it — 6px padding each side gives a
+   12px visible gap, and an invisible extension keeps the tap target
+   comfortable without touching the neighbouring pill. */
+.carousel-pill {
+  position: relative;
+  min-width: 0;
+}
+.carousel-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0 -2px;
+}
+
+.pill-btn:active {
+  transform: scale(0.9);
+}
+
+/* City search: the input itself never draws an outline; the rounded
+   container carries a soft accent ring that follows its own shape. */
+.search-field {
+  transition: box-shadow 180ms ease-out, background-color 200ms ease;
+}
+
+.search-field:focus-within {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 38%, transparent);
+}
+
+.search-field input,
+.search-field input:focus,
+.search-field input:focus-visible {
+  outline: none;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 24px rgba(0, 0, 0, 0.04);
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+
+.sheet-panel {
+  animation: sheet-up 380ms cubic-bezier(0.32, 0.72, 0.24, 1);
+}
+/* City search (mobile): its own floating card, not a full-screen
+   sheet — 14px margins on the sides and below the safe area, 30px
+   radius on every corner, hairline border and soft shadow, height
+   fitting its content up to 72dvh with results scrolling inside.
+   The input sits near the top when the keyboard opens, so nothing
+   rides the keyboard — it just overlays the card's lower part.
+   The card slides down from above the screen on open and back up
+   on «انصراف» (the extra offset clears its top margin so no sliver
+   shows at rest): transform-only on its own composited layer,
+   driven by a transition so reversing mid-slide stays smooth.
+   The backdrop dim fades in sync. Desktop keeps the centered
+   sheet-pop modal. */
+@media (max-width: 1023px) {
+  .sheet-panel.sheet-panel-top {
+    left: 14px;
+    right: 14px;
+    top: calc(env(safe-area-inset-top, 0px) + 14px);
+    bottom: auto;
+    width: auto;
+    max-width: none;
+    margin-inline: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.18), 0 2px 10px rgba(0, 0, 0, 0.08);
+    animation: none;
+    transform: translate3d(0, calc(-100% - 28px - env(safe-area-inset-top, 0px)), 0);
+    transition: transform 420ms cubic-bezier(0.32, 0.72, 0.24, 1);
+    will-change: transform;
+  }
+  .sheet-panel.sheet-panel-top.sheet-entered {
+    transform: translate3d(0, 0, 0);
+  }
+  .sheet-panel.sheet-panel-top.sheet-closing {
+    transform: translate3d(0, calc(-100% - 28px - env(safe-area-inset-top, 0px)), 0);
+    transition-duration: 330ms;
+  }
+  .sheet-backdrop.sheet-backdrop-top {
+    animation: none;
+    opacity: 0;
+    transition: opacity 420ms ease-out;
+    will-change: opacity;
+  }
+  .sheet-backdrop.sheet-backdrop-top.sheet-entered {
+    opacity: 1;
+  }
+  .sheet-backdrop.sheet-backdrop-top.sheet-closing {
+    opacity: 0;
+    transition-duration: 330ms;
+  }
+}
+
+/* Popular-city pills: visually small, with an invisible extension so
+   the tap target stays comfortable without touching neighbours. */
+.chip-hit {
+  position: relative;
+}
+.chip-hit::after {
+  content: "";
+  position: absolute;
+  inset: -4px -2px;
+}
+.sheet-backdrop {
+  animation: fade-in 200ms ease-out;
+}
+/* Stat carousel: transform-only slide, direction set by tapped pill side. */
+.carousel-track {
+  transition: transform 430ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* Day-detail hour strip: a free native horizontal scroller (momentum,
+   no snap). Both pan directions stay with the browser, so a vertical
+   page scroll can start on the strip. The first six tiles exactly fill
+   the visible width (five 8px gaps between them); the rest overflow
+   off-screen on the continuing side. On desktop the tiles keep a
+   phone-like size and as many fit as fit, the rest scroll. */
+.day-hours-strip {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  scroll-snap-type: none;
+  border-radius: 16px;
+}
+.day-hour-tile {
+  flex: 0 0 calc((100% - 2.5rem) / 6);
+}
+@media (min-width: 1024px) {
+  .day-hour-tile {
+    flex-basis: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- desktop (>=1024px): horizontal layout mirroring keyeh.app ----------
+   Below this breakpoint nothing here applies: the single column, floating
+   bottom tab bar and bottom sheets stay exactly as they are on mobile.
+   The home column wrappers are display:contents on mobile (order utilities
+   keep the mobile sequence) and become real columns here. */
+.home-side,
+.home-main {
+  display: contents;
+}
+
+@keyframes sheet-pop {
+  from { opacity: 0; transform: translate(-50%, -47%) scale(0.97); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@media (min-width: 1024px) {
+  /* Fixed transparent header aligned to the 1280px container edges:
+     title top-right, action top-left, nav pill top-center. A soft bg
+     gradient fades scrolling content out under it so nothing collides. */
+  .app-header {
+    position: fixed;
+    top: 0;
+    inset-inline: 0;
+    z-index: 35;
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding: 16px 16px 14px;
+    background: linear-gradient(to bottom, var(--bg) 72%, transparent);
+  }
+
+  /* The dark pill nav moves from the bottom to the top center. */
+  .app-nav {
+    top: 14px;
+    bottom: auto;
+    padding-bottom: 0;
+    /* Shrink the fixed bar to the pill itself so its transparent box
+       never covers the header buttons at the container edges. */
+    width: fit-content;
+    margin-inline: auto;
+  }
+  .app-nav button {
+    padding-top: 7px !important;
+    padding-bottom: 7px !important;
+  }
+
+  /* Home: narrow sticky right column (today + carousel), wide left
+     column (hourly + 7-day), ~1:2 with a 15px gap. */
+  .home-layout {
+    display: grid;
+    grid-template-columns: 406px minmax(0, 1fr);
+    gap: 15px;
+    align-items: start;
+  }
+  .home-side,
+  .home-main {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-width: 0;
+  }
+  .home-side {
+    position: sticky;
+    top: 92px;
+  }
+
+  /* Saved cities: three across. */
+  .cities-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  /* Settings: two columns inside the card; the last row spans both. */
+  .settings-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 28px;
+  }
+  .settings-list > li {
+    border-top: 1px solid var(--border);
+  }
+  .settings-list > li:nth-child(-n + 2) {
+    border-top: none;
+  }
+  .settings-list > li:last-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Sheets become a centered modal, same spring feel. */
+  .sheet-panel {
+    inset-inline: auto;
+    left: 50%;
+    top: 50%;
+    bottom: auto;
+    width: min(480px, calc(100vw - 32px));
+    max-width: 480px;
+    border-radius: var(--radius);
+    padding-top: 20px;
+    padding-bottom: 24px;
+    transform: translate(-50%, -50%);
+    animation: sheet-pop 320ms cubic-bezier(0.32, 0.72, 0.24, 1);
+  }
+  .sheet-handle {
+    display: none;
+  }
+}
