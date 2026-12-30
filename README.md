@@ -2,7 +2,6 @@
 
 A Persian (RTL) weather site with live data from [Open-Meteo](https://open-meteo.com) — no API key, no backend.
 
-**Live:** https://hava-chetore.netlify.app
 
 ## Features
 
