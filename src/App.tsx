@@ -698,10 +698,10 @@ function HourlyTimeline({ w, unit, onHour, className = "" }: { w: Weather; unit:
           <span className={`w-12 shrink-0 text-sm font-bold tabular-nums ${isNow ? "text-[var(--accent)]" : "text-[var(--dim)]"}`}>{isNow ? "الان" : hourLabel(h.time)}</span>
           <span aria-hidden="true" className="relative z-10 h-2.5 w-2.5 shrink-0 rounded-full border-2" style={{ background: isNow ? "var(--accent)" : "var(--surface)", borderColor: isNow ? "var(--accent)" : "var(--border)" }} />
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-2)] text-[var(--cloud)]"><CondIcon kind={cond.kind} size={22} /></span>
-          <span className="flex h-[46px] min-w-0 flex-1 flex-col items-start justify-center">
+          <span className="flex h-[46px] min-w-0 flex-1 items-center gap-2">
             <span className="block max-w-full truncate text-[15px] font-bold leading-6">{cond.label}</span>
             {h.precipProb != null && h.precipProb > 0 && (
-              <span className="mt-0.5 inline-flex h-5 shrink-0 items-center justify-center gap-0.5 rounded-full bg-[#E3F2FD] ps-2 pe-2.5 text-xs font-bold leading-none text-[#1565C0]"><span className="translate-y-[0.5px]">{I.droplet(12)}</span><span className="translate-y-[1.5px]">{fa(Math.round(h.precipProb))}٪</span></span>
+              <span className="inline-flex h-[17px] shrink-0 items-center justify-center gap-[1.5px] rounded-full bg-[#E3F2FD] ps-[7px] pe-[9px] text-[10.5px] font-bold leading-none text-[#1565C0]"><span className="translate-y-[0.5px]">{I.droplet(10)}</span><span className="translate-y-[1px]">{fa(Math.round(h.precipProb))}٪</span></span>
             )}
           </span>
           <span className="text-lg font-black tabular-nums">{fa(conv(h.temp))}°</span>
@@ -1193,7 +1193,7 @@ export function App() {
   });
   const w = weather.data ?? null;
   const refresh = useMutation({
-    mutationFn: () => api.getWeather({ city, force: true }),
+    mutationFn: async () => { const [data] = await Promise.all([api.getWeather({ city, force: true }), new Promise((r) => setTimeout(r, 800))]); return data; },
     onSuccess: (data) => queryClient.setQueryData(["weather", city.lat, city.lon], data),
     onError: () => setNotice("به‌روزرسانی نشد؛ اینترنت رو چک کن."),
   });
@@ -1321,9 +1321,9 @@ export function App() {
                       <p className="text-xs text-[var(--dim)]">
                         {w.stale ? "دادهٔ قبلی رو نشون می‌دم · " : ""}آخرین به‌روزرسانی {new Intl.DateTimeFormat("fa-IR", { hour: "2-digit", minute: "2-digit", timeZone: w.city.timezone }).format(new Date(w.asOf))}
                       </p>
-                      <button type="button" onClick={() => refresh.mutate()} disabled={refresh.isPending} aria-label="به‌روزرسانی هوا" className="flex items-center gap-1.5 rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-xs font-extrabold text-[var(--accent)] disabled:opacity-60">
+                      <button type="button" onClick={() => refresh.mutate()} disabled={refresh.isPending} aria-label="به‌روزرسانی هوا" style={{ width: refresh.isPending ? 32 : 96 }} className="flex h-8 shrink-0 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full bg-[var(--surface-2)] text-xs font-extrabold text-[var(--accent)] transition-[width] duration-300 ease-[cubic-bezier(0.34,1.3,0.64,1)]">
                         <span style={{ display: "inline-flex", animation: refresh.isPending ? "spin 0.9s linear infinite" : undefined }}>{I.refresh(14)}</span>
-                        {refresh.isPending ? "در حال آوردن…" : "به‌روزرسانی"}
+                        <span className={`transition-opacity duration-200 ${refresh.isPending ? "w-0 opacity-0" : "opacity-100"}`}>به‌روزرسانی</span>
                       </button>
                     </div>
                   </div>
