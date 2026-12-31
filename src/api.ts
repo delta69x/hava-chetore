@@ -5,6 +5,21 @@
 // Settings, saved cities and the weather cache persist in localStorage;
 // the default city is Tehran for every fresh visitor.
 
+// Open-Meteo Persian names carry Arabic diacritics (آذَربایجان غَربی);
+// strip them and normalize Arabic ي/ك to Persian ی/ک everywhere.
+export function cleanName(s: string): string;
+export function cleanName(s: string | null | undefined): string | null;
+export function cleanName(s: string | null | undefined): string | null {
+  if (s == null) return null;
+  return s
+    .replace(/[\u0610-\u061A\u061C\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED\u200E\u200F]/g, "")
+    .replace(/ي/g, "ی")
+    .replace(/ك/g, "ک");
+}
+function cleanCity<T extends { name: string; admin1?: string | null; country?: string | null }>(c: T): T {
+  return { ...c, name: cleanName(c.name), admin1: cleanName(c.admin1), country: cleanName(c.country) };
+}
+
 export type CityInput = {
   name: string;
   admin1?: string | null;
@@ -167,9 +182,9 @@ async function fetchWeather(city: CityInput): Promise<Weather> {
   }));
   return {
     city: {
-      name: city.name,
-      admin1: city.admin1 ?? null,
-      country: city.country ?? null,
+      name: cleanName(city.name),
+      admin1: cleanName(city.admin1),
+      country: cleanName(city.country),
       lat: city.lat,
       lon: city.lon,
       timezone: String(j.timezone ?? city.timezone ?? "Asia/Tehran"),
@@ -200,9 +215,9 @@ async function getWeatherCached(city: CityInput, force: boolean): Promise<Weathe
       ...cached.weather,
       city: {
         ...cached.weather.city,
-        name: city.name,
-        admin1: city.admin1 ?? cached.weather.city.admin1,
-        country: city.country ?? cached.weather.city.country,
+        name: cleanName(city.name),
+        admin1: cleanName(city.admin1 ?? cached.weather.city.admin1),
+        country: cleanName(city.country ?? cached.weather.city.country),
       },
     };
   }
@@ -211,7 +226,7 @@ async function getWeatherCached(city: CityInput, force: boolean): Promise<Weathe
     writeJson(key, { fetchedAt: Date.now(), weather });
     return weather;
   } catch (err) {
-    if (cached) return { ...cached.weather, stale: true };
+    if (cached) return { ...cached.weather, city: cleanCity(cached.weather.city), stale: true };
     throw err;
   }
 }
@@ -248,9 +263,9 @@ export const api = {
     if (!res.ok) throw new Error(`Geocoding ${res.status}`);
     const j = (await res.json()) as Record<string, any>;
     const results = (j.results ?? []).map((r: Record<string, any>) => ({
-      name: String(r.name ?? ""),
-      admin1: r.admin1 ? String(r.admin1) : null,
-      country: r.country ? String(r.country) : null,
+      name: cleanName(String(r.name ?? "")),
+      admin1: r.admin1 ? cleanName(String(r.admin1)) : null,
+      country: r.country ? cleanName(String(r.country)) : null,
       lat: Number(r.latitude),
       lon: Number(r.longitude),
       timezone: String(r.timezone ?? "Asia/Tehran"),
@@ -276,7 +291,7 @@ export const api = {
         } catch {
           // Keep the row; the UI shows it without a temperature.
         }
-        return { ...row, temp, code, isDay };
+        return { ...cleanCity(row), temp, code, isDay };
       }),
     );
     return { favorites };
@@ -290,9 +305,9 @@ export const api = {
     if (!exists) {
       rows.push({
         id: rows.reduce((m, r) => Math.max(m, r.id), 0) + 1,
-        name: args.city.name,
-        admin1: args.city.admin1 ?? null,
-        country: args.city.country ?? null,
+        name: cleanName(args.city.name),
+        admin1: cleanName(args.city.admin1),
+        country: cleanName(args.city.country),
         lat: args.city.lat,
         lon: args.city.lon,
         timezone: args.city.timezone ?? "Asia/Tehran",
@@ -317,14 +332,14 @@ export const api = {
       effects: saved.effects !== false,
       city:
         saved.city && typeof saved.city.lat === "number" && typeof saved.city.lon === "number"
-          ? saved.city
+          ? cleanCity(saved.city)
           : null,
       cityExplicit: saved.cityExplicit === true,
     };
   },
 
   async saveSettings(args: Settings): Promise<{ ok: boolean }> {
-    writeJson(SETTINGS_KEY, args);
+    writeJson(SETTINGS_KEY, args.city ? { ...args, city: cleanCity(args.city) } : args);
     return { ok: true };
   },
 };
